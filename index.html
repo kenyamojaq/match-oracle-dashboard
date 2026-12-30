@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Match Oracle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#050505; --card:#0a0a0a; --border:#1f1f1f; --text:#e0e0e0; --muted:#666; --green:#00ff41; --red:#ff003c; --amber:#ffb300; --blue:#00f0ff; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'JetBrains Mono', monospace; min-height: 100vh; display: flex; justify-content: center; padding: 20px; }
+.container { width: 100%; max-width: 450px; }
+header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; }
+h1 { font-family: 'Oswald', sans-serif; font-size: 32px; letter-spacing: 2px; text-transform: uppercase; }
+h1 span { color: var(--blue); }
+.subtitle { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-top: 5px; }
+.input-group { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+.label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: block; }
+.odds-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.odds-input, .ctx { background: #000; border: 1px solid var(--border); color: var(--text); padding: 12px; font-family: 'JetBrains Mono', monospace; border-radius: 4px; width: 100%; }
+.odds-input { text-align: center; font-family: 'Oswald', sans-serif; font-size: 20px; }
+.ctx { font-size: 12px; resize: vertical; }
+.odds-input:focus, .ctx:focus { outline: none; border-color: var(--blue); }
+.btn { width: 100%; padding: 15px; background: var(--red); color: #000; border: none; font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 4px; }
+.btn:disabled { opacity: 0.5; cursor: wait; }
+.status { font-size: 12px; color: var(--amber); min-height: 18px; margin: 10px 0; }
+.razor-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 15px; display: none; }
+.razor-box.active { display: block; }
+.verdict-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.verdict-title { font-family: 'Oswald', sans-serif; font-size: 26px; letter-spacing: 1px; color: var(--blue); }
+.ev-badge { background: #111; padding: 5px 10px; border-radius: 4px; font-size: 11px; border: 1px solid var(--border); }
+table.cmp { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 15px; }
+table.cmp th, table.cmp td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--border); }
+table.cmp th { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 400; }
+table.cmp td:first-child { text-align: left; color: var(--muted); }
+.tell-box { background: #111; border-left: 3px solid var(--blue); padding: 12px; margin-bottom: 15px; }
+.tell-label, .ghost-label { font-size: 9px; color: var(--blue); letter-spacing: 1px; margin-bottom: 5px; }
+.ghost-label { color: var(--amber); }
+.tell-text, .ghost-data { font-size: 12px; line-height: 1.5; color: #ccc; }
+.ghost-box { background: #000; border: 1px dashed var(--border); padding: 12px; border-radius: 4px; margin-bottom: 10px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 11px; }
+.row select { background: #000; color: var(--text); border: 1px solid var(--border); font-family: inherit; padding: 4px; }
+.disclaimer { font-size: 10px; color: var(--muted); line-height: 1.5; margin-top: 15px; }
+</style>
+<style>
+body{padding:24px 16px}.container{max-width:680px}.subtitle,.label,.disclaimer{color:#a0a0a0}.input-group,.razor-box{border-color:#303030}.odds-input,.ctx{border-color:#383838}.btn{color:white}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button.small{background:#161616;color:#ddd;border:1px solid #444;border-radius:5px;padding:8px;cursor:pointer;font:inherit;font-size:11px}h2{font:700 21px Oswald,sans-serif;margin-bottom:12px;color:var(--blue)}.metric{font-size:12px;line-height:1.7;white-space:pre-wrap}.bar{height:8px;border-radius:4px;background:#222;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--blue)}.logrow{border-bottom:1px solid #333;padding:12px 0;font-size:12px;line-height:1.6}.logrow select{background:#111;color:#eee;padding:5px;border:1px solid #444}.muted{color:#aaa}input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style></head><body><main class="container">
+<header><h1>MATCH ORACLE <span>· AI</span></h1><div class="subtitle">FOOTBALL ESTIMATES · MARKET COMPARISON · LOCAL RESULTS</div></header>
+<form id="form" class="input-group"><h2>Match analysis</h2><label class="label" for="name">Match name (optional)</label><input class="ctx" id="name" placeholder="Home team vs Away team" maxlength="100" style="margin-bottom:14px">
+<div class="label">Decimal odds</div><div class="odds-row"><label class="label">Home<input class="odds-input" id="od0" type="number" min="1.01" max="1000" step="0.01" required value="1.99"></label><label class="label">Draw<input class="odds-input" id="od1" type="number" min="1.01" max="1000" step="0.01" required value="3.7"></label><label class="label">Away<input class="odds-input" id="od2" type="number" min="1.01" max="1000" step="0.01" required value="3.8"></label></div>
+<button class="btn" type="submit">Analyze match</button><div id="status" class="status" role="status"></div></form>
+<section id="out" class="razor-box" aria-live="polite"><h2 id="verdict"></h2><div id="bars"></div><table class="cmp"><thead><tr><th>Outcome</th><th>Market</th><th>Estimate</th><th>Diff.</th></tr></thead><tbody id="compare"></tbody></table><div class="tell-box"><div class="tell-label">METHOD</div><div id="method" class="metric"></div></div><button id="save" class="small" type="button">Save prediction</button></section>
+<section class="input-group"><h2>Results &amp; accuracy</h2><div id="score" class="metric muted"></div><div id="log"></div><div class="actions"><button class="small" id="export">Export CSV</button><button class="small" id="clear">Clear local log</button></div></section>
+<p class="disclaimer">Experimental statistical estimates using supplied historical odds. No live scores, team news or language model connection. Results are uncertain. Data stays in this browser. For information only. Gambling can cause financial harm.</p>
+</main><script src="history.js"></script><script src="app.js"></script></body></html>

@@ -1,6 +1,12 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><title>Match Oracle</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>MATCH ORACLE · AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root { --bg:#050505; --card:#0a0a0a; --border:#1f1f1f; --text:#e0e0e0; --muted:#666; --green:#00ff41; --red:#ff003c; --amber:#ffb300; --blue:#00f0ff; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,14 +44,538 @@ table.cmp td:first-child { text-align: left; color: var(--muted); }
 .row select { background: #000; color: var(--text); border: 1px solid var(--border); font-family: inherit; padding: 4px; }
 .disclaimer { font-size: 10px; color: var(--muted); line-height: 1.5; margin-top: 15px; }
 </style>
-<style>
-body{padding:24px 16px}.container{max-width:680px}.subtitle,.label,.disclaimer{color:#a0a0a0}.input-group,.razor-box{border-color:#303030}.odds-input,.ctx{border-color:#383838}.btn{color:white}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button.small{background:#161616;color:#ddd;border:1px solid #444;border-radius:5px;padding:8px;cursor:pointer;font:inherit;font-size:11px}h2{font:700 21px Oswald,sans-serif;margin-bottom:12px;color:var(--blue)}.metric{font-size:12px;line-height:1.7;white-space:pre-wrap}.bar{height:8px;border-radius:4px;background:#222;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--blue)}.logrow{border-bottom:1px solid #333;padding:12px 0;font-size:12px;line-height:1.6}.logrow select{background:#111;color:#eee;padding:5px;border:1px solid #444}.muted{color:#aaa}input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-</style></head><body><main class="container">
-<header><h1>MATCH ORACLE <span>· AI</span></h1><div class="subtitle">FOOTBALL ESTIMATES · MARKET COMPARISON · LOCAL RESULTS</div></header>
-<form id="form" class="input-group"><h2>Match analysis</h2><label class="label" for="name">Match name (optional)</label><input class="ctx" id="name" placeholder="Home team vs Away team" maxlength="100" style="margin-bottom:14px">
-<div class="label">Decimal odds</div><div class="odds-row"><label class="label">Home<input class="odds-input" id="od0" type="number" min="1.01" max="1000" step="0.01" required value="1.99"></label><label class="label">Draw<input class="odds-input" id="od1" type="number" min="1.01" max="1000" step="0.01" required value="3.7"></label><label class="label">Away<input class="odds-input" id="od2" type="number" min="1.01" max="1000" step="0.01" required value="3.8"></label></div>
-<button class="btn" type="submit">Analyze match</button><div id="status" class="status" role="status"></div></form>
-<section id="out" class="razor-box" aria-live="polite"><h2 id="verdict"></h2><div id="bars"></div><table class="cmp"><thead><tr><th>Outcome</th><th>Market</th><th>Estimate</th><th>Diff.</th></tr></thead><tbody id="compare"></tbody></table><div class="tell-box"><div class="tell-label">METHOD</div><div id="method" class="metric"></div></div><button id="save" class="small" type="button">Save prediction</button></section>
-<section class="input-group"><h2>Results &amp; accuracy</h2><div id="score" class="metric muted"></div><div id="log"></div><div class="actions"><button class="small" id="export">Export CSV</button><button class="small" id="clear">Clear local log</button></div></section>
-<p class="disclaimer">Experimental statistical estimates using supplied historical odds. No live scores, team news or language model connection. Results are uncertain. Data stays in this browser. For information only. Gambling can cause financial harm.</p>
-</main><script src="history.js"></script><script src="app.js"></script></body></html>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>MATCH ORACLE <span>· AI</span></h1>
+    <div class="subtitle">AI ESTIMATES · MARKET COMPARISON · LOGGED RESULTS</div>
+  </header>
+
+  <div class="input-group">
+    <span class="label">Market Odds (Home / Draw / Away)</span>
+    <div class="odds-row">
+      <input type="number" id="inH" class="odds-input" value="1.99" step="0.01">
+      <input type="number" id="inD" class="odds-input" value="3.70" step="0.01">
+      <input type="number" id="inA" class="odds-input" value="3.90" step="0.01">
+    </div>
+  </div>
+
+  <div class="input-group">
+    <span class="label">Context (optional): form, injuries, news, anything you know</span>
+    <textarea id="ctx" class="ctx" rows="3" placeholder="e.g. Home side unbeaten in 6, first-choice striker injured"></textarea>
+  </div>
+
+  <div class="input-group">
+    <span class="label">Your rules: bankroll and weekly loss limit (KES)</span>
+    <div class="odds-row" style="grid-template-columns:1fr 1fr">
+      <input type="number" id="bank" class="odds-input" value="5000" step="100" style="font-size:16px">
+      <input type="number" id="lossLim" class="odds-input" value="1000" step="100" style="font-size:16px">
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5">Stake is 1% of bankroll. A bet needs a 3+ point edge, at least 3 of 4 analysts agreeing, no close call, positive value, and the weekly loss limit not reached.</div>
+  </div>
+
+  <button class="btn" id="runBtn">🧠 GET PREDICTION</button>
+  <div style="font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.5">Four analysts estimate the win chances. The headline is the outcome with the highest estimate. "LEAN" means a close call.</div>
+  <div id="status" class="status"></div>
+
+  <div id="out" class="razor-box">
+    <div class="verdict-header">
+      <div class="verdict-title" id="vPick">—</div>
+      <div class="ev-badge" id="vConf">—</div>
+    </div>
+    <table class="cmp">
+      <thead><tr><th></th><th>AI</th><th>Bookmaker</th><th>Gap</th></tr></thead>
+      <tbody>
+        <tr><td>Home</td><td id="aH">—</td><td id="mH">—</td><td id="dH">—</td></tr>
+        <tr><td>Draw</td><td id="aD">—</td><td id="mD">—</td><td id="dD">—</td></tr>
+        <tr><td>Away</td><td id="aA">—</td><td id="mA">—</td><td id="dA">—</td></tr>
+      </tbody>
+    </table>
+    <div class="tell-box">
+      <div class="tell-label">WHAT THE ANALYSTS SAID</div>
+      <div class="tell-text" id="vReason">—</div>
+    </div>
+    <div class="ghost-box">
+      <div class="ghost-label">WHAT'S MISSING</div>
+      <div class="ghost-data" id="vUnknown">—</div>
+    </div>
+    <div class="ghost-data" id="vHist">—</div>
+  </div>
+
+  <div id="bet" class="ghost-data" style="font-weight:700;margin:10px 0 8px">—</div>
+  <div class="ghost-box" style="margin-bottom:15px">
+    <div class="ghost-label">CONCLUSION</div>
+    <div id="concl" class="ghost-data" style="white-space:pre-line">—</div>
+  </div>
+
+  <div id="dmBox" class="input-group" style="margin-top:15px;display:none">
+    <span class="label">Difference check: similar past patterns</span>
+    <div id="dmSplit" class="ghost-data">—</div>
+    <div id="dmSrc" class="ghost-data" style="margin-top:8px">—</div>
+    <div id="dmRefs" class="ghost-data" style="margin-top:8px">—</div>
+    <div id="dmFinal" class="verdict-title" style="color:var(--amber);margin-top:12px;font-size:22px">—</div>
+  </div>
+
+  <div class="input-group" style="margin-top:15px">
+    <span class="label">Your prediction log and scoreboard</span>
+    <div id="score" class="ghost-data">—</div>
+    <div id="logBox" style="margin-top:10px"></div>
+  </div>
+
+  <div class="disclaimer">Read the headline as a best estimate, not a sure thing. The AI has no live data unless you add it in context. Only the scoreboard, built from your logged results, shows whether this beats the bookmaker. Not betting advice.</div>
+</div>
+
+<script>
+// 554 historical matches: odds and result (0 = home, 1 = draw, 2 = away)
+const DB = [
+{h:2.19,d:3.45,a:3.20,r:2},{h:2.06,d:3.30,a:3.65,r:0},{h:1.95,d:3.50,a:4.10,r:1},{h:2.41,d:3.75,a:2.80,r:1},{h:1.96,d:3.85,a:3.70,r:2},{h:3.95,d:3.70,a:1.98,r:1},{h:2.17,d:3.35,a:3.75,r:0},{h:3.75,d:3.85,a:1.98,r:0},
+{h:2.40,d:3.50,a:3.05,r:2},{h:3.50,d:3.45,a:2.21,r:0},{h:2.10,d:3.55,a:3.70,r:2},{h:3.20,d:3.50,a:2.31,r:0},{h:2.30,d:3.50,a:3.05,r:0},{h:2.39,d:3.20,a:3.30,r:0},{h:2.80,d:3.50,a:2.60,r:2},{h:1.75,d:3.60,a:5.60,r:1},
+{h:1.46,d:5.00,a:6.80,r:0},{h:1.44,d:4.90,a:7.60,r:2},{h:1.44,d:5.00,a:7.20,r:0},{h:5.60,d:3.95,a:1.67,r:2},{h:1.36,d:5.40,a:8.80,r:0},{h:2.31,d:3.00,a:3.50,r:2},{h:2.24,d:3.15,a:3.60,r:2},{h:2.44,d:3.90,a:2.48,r:2},
+{h:2.32,d:3.45,a:3.10,r:0},{h:1.97,d:3.70,a:3.80,r:1},{h:2.60,d:3.45,a:2.60,r:2},{h:2.20,d:3.70,a:3.05,r:0},{h:2.11,d:3.65,a:3.20,r:2},{h:3.85,d:3.30,a:2.11,r:2},{h:1.67,d:4.20,a:4.80,r:1},{h:1.63,d:3.80,a:5.20,r:2},
+{h:5.80,d:4.50,a:1.48,r:2},{h:1.64,d:4.10,a:4.60,r:0},{h:1.68,d:3.90,a:4.70,r:2},{h:1.47,d:4.80,a:6.80,r:0},{h:2.30,d:3.45,a:3.30,r:0},{h:4.60,d:3.90,a:1.80,r:2},{h:1.90,d:4.10,a:3.90,r:1},{h:3.20,d:3.65,a:2.26,r:0},
+{h:1.51,d:4.70,a:6.40,r:1},{h:1.45,d:4.80,a:7.60,r:0},{h:1.56,d:4.60,a:5.80,r:0},{h:3.40,d:3.55,a:2.20,r:1},{h:2.55,d:3.20,a:3.10,r:1},{h:3.05,d:3.35,a:2.48,r:0},{h:10.00,d:6.80,a:1.27,r:2},{h:4.10,d:3.95,a:1.89,r:0},
+{h:3.20,d:3.15,a:2.50,r:1},{h:1.94,d:3.70,a:4.10,r:2},{h:1.81,d:3.95,a:4.40,r:0},{h:1.64,d:4.10,a:5.60,r:1},{h:1.96,d:3.60,a:4.10,r:2},{h:1.76,d:3.55,a:5.60,r:1},{h:1.90,d:3.80,a:4.20,r:0},{h:1.55,d:4.80,a:5.60,r:2},
+{h:1.98,d:3.70,a:3.50,r:2},{h:1.96,d:3.25,a:4.20,r:0},{h:1.64,d:4.20,a:4.50,r:2},{h:1.63,d:4.00,a:5.60,r:1},{h:2.01,d:3.55,a:3.70,r:2},{h:2.21,d:3.55,a:3.20,r:1},{h:2.21,d:3.55,a:3.10,r:0},{h:2.80,d:3.55,a:2.36,r:2},
+{h:2.85,d:3.50,a:2.38,r:0},{h:4.30,d:3.60,a:1.83,r:1},{h:4.50,d:4.30,a:1.65,r:0},{h:3.20,d:3.40,a:2.31,r:1},{h:3.60,d:3.75,a:1.89,r:2},{h:6.60,d:4.40,a:1.48,r:2},{h:1.44,d:4.60,a:6.40,r:0},{h:1.47,d:4.90,a:5.60,r:2},
+{h:1.54,d:4.20,a:5.40,r:0},{h:1.45,d:5.20,a:5.40,r:0},{h:4.60,d:3.05,a:1.99,r:2},{h:3.10,d:3.30,a:2.47,r:1},{h:1.92,d:3.50,a:4.50,r:0},{h:4.60,d:3.90,a:1.79,r:2},{h:1.87,d:3.00,a:5.40,r:1},{h:2.29,d:3.05,a:3.65,r:0},
+{h:2.80,d:3.50,a:2.38,r:2},{h:3.35,d:3.15,a:2.31,r:0},{h:2.55,d:3.35,a:2.80,r:1},{h:3.30,d:3.65,a:2.12,r:2},{h:3.25,d:3.80,a:2.05,r:1},{h:2.70,d:3.55,a:2.50,r:2},{h:2.40,d:3.15,a:3.10,r:2},{h:2.11,d:3.45,a:3.40,r:1},
+{h:2.65,d:3.40,a:2.65,r:0},{h:2.47,d:3.25,a:2.80,r:2},{h:2.45,d:3.25,a:2.85,r:1},{h:2.55,d:3.15,a:2.80,r:0},{h:3.10,d:3.25,a:2.34,r:0},{h:2.05,d:3.35,a:3.65,r:0},{h:2.85,d:3.45,a:2.40,r:0},{h:3.50,d:3.60,a:1.97,r:2},
+{h:2.25,d:3.70,a:2.80,r:0},{h:2.85,d:3.40,a:2.41,r:1},{h:2.75,d:2.70,a:3.05,r:1},{h:2.70,d:2.75,a:3.10,r:2},{h:3.35,d:3.25,a:2.30,r:0},{h:1.83,d:3.60,a:4.20,r:0},{h:6.20,d:4.10,a:1.53,r:1},{h:1.74,d:3.90,a:4.40,r:0},
+{h:1.62,d:4.20,a:5.20,r:1},{h:2.80,d:3.55,a:2.49,r:1},{h:2.37,d:3.40,a:3.10,r:1},{h:1.60,d:4.60,a:5.00,r:0},{h:4.10,d:3.60,a:1.88,r:0},{h:3.70,d:3.15,a:2.11,r:2},{h:2.12,d:3.45,a:3.35,r:0},{h:2.95,d:3.55,a:2.27,r:0},
+{h:2.50,d:3.40,a:2.75,r:1},{h:2.70,d:3.10,a:2.70,r:0},{h:2.34,d:3.20,a:3.10,r:2},{h:2.55,d:3.15,a:2.85,r:2},{h:1.96,d:3.25,a:4.20,r:0},{h:3.25,d:3.10,a:2.23,r:1},{h:2.65,d:3.05,a:2.65,r:0},{h:4.20,d:3.90,a:1.86,r:0},
+{h:1.91,d:4.40,a:3.50,r:2},{h:2.40,d:3.90,a:2.70,r:1},{h:5.20,d:5.00,a:1.54,r:2},{h:4.60,d:3.95,a:1.76,r:2},{h:1.54,d:4.60,a:5.80,r:0},{h:1.58,d:4.20,a:5.80,r:0},{h:1.52,d:4.80,a:5.80,r:2},{h:1.41,d:5.00,a:7.80,r:0},
+{h:3.40,d:4.00,a:2.02,r:0},{h:1.70,d:4.30,a:4.60,r:0},{h:4.10,d:4.10,a:1.76,r:2},{h:3.10,d:3.80,a:2.10,r:1},{h:1.25,d:6.60,a:9.40,r:1},{h:1.65,d:4.30,a:5.00,r:2},{h:2.33,d:4.20,a:2.70,r:2},{h:2.47,d:3.80,a:2.70,r:2},
+{h:2.15,d:3.55,a:3.40,r:2},{h:2.37,d:3.60,a:2.90,r:2},{h:1.41,d:4.80,a:6.40,r:1},{h:2.22,d:3.90,a:3.00,r:2},{h:7.00,d:5.40,a:1.35,r:1},{h:5.20,d:4.50,a:1.56,r:1},{h:1.30,d:5.60,a:9.00,r:0},{h:5.60,d:4.10,a:1.54,r:1},
+{h:1.84,d:3.35,a:4.40,r:0},{h:5.20,d:3.70,a:1.68,r:2},{h:1.89,d:3.60,a:4.10,r:0},{h:1.72,d:4.00,a:4.30,r:2},{h:2.25,d:3.75,a:2.85,r:0},{h:1.94,d:3.30,a:4.20,r:1},{h:2.40,d:3.60,a:2.75,r:0},{h:2.31,d:3.50,a:2.85,r:1},
+{h:2.16,d:3.75,a:2.95,r:0},{h:2.03,d:3.50,a:3.45,r:0},{h:2.11,d:3.35,a:3.35,r:0},{h:3.20,d:3.55,a:2.10,r:0},{h:1.91,d:4.40,a:3.45,r:2},{h:2.80,d:3.50,a:2.41,r:2},{h:2.01,d:3.10,a:4.10,r:0},{h:3.15,d:3.20,a:2.30,r:0},
+{h:3.60,d:3.55,a:2.00,r:0},{h:2.21,d:3.10,a:3.95,r:2},{h:2.16,d:3.25,a:3.45,r:1},{h:2.95,d:3.55,a:2.30,r:2},{h:2.19,d:3.50,a:3.50,r:0},{h:2.06,d:4.10,a:3.05,r:0},{h:1.88,d:3.85,a:3.70,r:0},{h:2.34,d:3.45,a:2.90,r:2},
+{h:1.64,d:4.20,a:4.60,r:2},{h:1.72,d:3.90,a:4.50,r:1},{h:2.15,d:3.90,a:2.95,r:0},{h:2.85,d:2.65,a:2.90,r:1},{h:2.39,d:3.00,a:3.15,r:0},{h:2.29,d:3.10,a:3.25,r:2},{h:4.10,d:4.10,a:1.72,r:2},{h:1.96,d:3.55,a:3.45,r:1},
+{h:3.75,d:3.70,a:2.02,r:2},{h:1.73,d:3.55,a:5.40,r:0},{h:1.61,d:3.75,a:6.20,r:2},{h:2.27,d:3.55,a:3.00,r:0},{h:2.33,d:3.70,a:2.70,r:2},{h:3.40,d:4.10,a:1.87,r:0},{h:4.30,d:3.35,a:1.85,r:0},{h:1.87,d:3.10,a:4.70,r:0},
+{h:2.10,d:3.50,a:3.15,r:1},{h:2.70,d:3.40,a:2.43,r:2},{h:1.78,d:3.85,a:3.95,r:0},{h:3.40,d:3.10,a:2.21,r:1},{h:2.50,d:2.75,a:3.25,r:2},{h:1.42,d:4.70,a:7.20,r:0},{h:1.65,d:4.40,a:5.00,r:2},{h:1.58,d:4.30,a:6.20,r:1},
+{h:7.00,d:4.20,a:1.55,r:0},{h:6.20,d:4.40,a:1.56,r:1},{h:2.38,d:3.20,a:3.25,r:0},{h:2.40,d:3.20,a:3.20,r:2},{h:4.50,d:4.20,a:1.74,r:2},{h:1.94,d:3.55,a:4.30,r:2},{h:1.78,d:3.20,a:4.90,r:1},{h:2.19,d:3.65,a:3.35,r:2},
+{h:4.40,d:3.85,a:1.84,r:2},{h:2.42,d:3.60,a:2.95,r:0},{h:2.36,d:3.75,a:2.95,r:0},{h:2.45,d:3.65,a:2.80,r:1},{h:2.32,d:3.70,a:2.80,r:1},{h:2.25,d:3.90,a:2.70,r:2},{h:2.37,d:3.60,a:2.80,r:2},{h:2.95,d:3.65,a:2.24,r:1},
+{h:2.80,d:3.50,a:2.47,r:0},{h:2.37,d:3.55,a:2.80,r:2},{h:2.85,d:3.65,a:2.30,r:2},{h:2.37,d:3.55,a:2.60,r:1},{h:2.19,d:3.70,a:2.85,r:1},{h:2.75,d:3.60,a:2.13,r:2},{h:2.55,d:3.45,a:2.80,r:2},{h:2.85,d:3.10,a:2.80,r:2},
+{h:2.85,d:3.10,a:2.80,r:0},{h:2.65,d:3.45,a:2.65,r:1},{h:2.60,d:3.20,a:2.60,r:0},{h:2.40,d:3.40,a:2.85,r:2},{h:2.47,d:3.30,a:2.85,r:2},{h:2.01,d:3.20,a:3.75,r:0},{h:2.70,d:3.45,a:2.49,r:0},{h:2.80,d:3.40,a:2.44,r:0},
+{h:2.65,d:3.45,a:2.37,r:0},{h:2.85,d:3.15,a:2.48,r:2},{h:2.65,d:3.45,a:2.70,r:2},{h:2.80,d:3.05,a:2.55,r:0},{h:2.60,d:3.15,a:2.65,r:2},{h:2.70,d:3.25,a:2.60,r:2},{h:2.70,d:3.00,a:2.80,r:2},{h:2.95,d:3.40,a:2.55,r:2},
+{h:2.90,d:3.40,a:2.50,r:1},{h:2.60,d:3.60,a:2.55,r:2},{h:2.60,d:3.60,a:2.50,r:0},{h:2.47,d:3.05,a:3.35,r:2},{h:2.12,d:3.00,a:3.50,r:0},{h:2.17,d:3.45,a:3.60,r:0},{h:2.12,d:3.20,a:3.50,r:0},{h:2.10,d:3.35,a:3.90,r:0},
+{h:2.33,d:3.10,a:3.65,r:2},{h:3.60,d:3.45,a:2.04,r:2},{h:2.28,d:3.35,a:3.50,r:1},{h:3.60,d:3.45,a:2.04,r:2},{h:3.70,d:3.50,a:2.10,r:0},{h:2.05,d:3.85,a:3.55,r:2},{h:3.50,d:3.60,a:2.05,r:1},{h:2.05,d:3.75,a:3.65,r:0},
+{h:3.35,d:3.50,a:2.20,r:0},{h:3.05,d:3.65,a:2.18,r:0},{h:2.16,d:3.55,a:3.15,r:2},{h:3.30,d:4.00,a:2.05,r:0},{h:2.65,d:3.10,a:3.05,r:0},{h:2.35,d:3.45,a:3.05,r:2},{h:2.26,d:3.45,a:3.15,r:0},{h:3.30,d:3.40,a:2.26,r:2},
+{h:2.14,d:3.15,a:3.40,r:0},{h:2.46,d:3.55,a:2.43,r:1},{h:1.59,d:3.35,a:5.80,r:0},{h:1.60,d:4.10,a:5.60,r:0},{h:5.60,d:4.10,a:1.55,r:2},{h:5.40,d:3.80,a:1.61,r:2},{h:5.20,d:3.75,a:1.76,r:2},{h:5.40,d:3.50,a:1.61,r:2},
+{h:5.60,d:4.60,a:1.55,r:2},{h:1.56,d:4.30,a:5.40,r:0},{h:1.50,d:4.50,a:5.80,r:0},{h:5.80,d:4.20,a:1.52,r:2},{h:5.60,d:4.30,a:1.58,r:0},{h:1.74,d:3.55,a:4.20,r:1},{h:1.90,d:3.15,a:4.20,r:2},{h:4.00,d:3.65,a:1.87,r:2},
+{h:1.73,d:3.65,a:4.40,r:0},{h:1.75,d:3.70,a:4.20,r:1},{h:1.77,d:4.20,a:4.40,r:0},{h:1.72,d:4.20,a:4.80,r:0},{h:1.78,d:4.20,a:4.40,r:0},{h:1.92,d:3.55,a:4.40,r:0},{h:4.50,d:3.65,a:1.66,r:2},{h:4.50,d:3.65,a:1.74,r:0},
+{h:1.67,d:3.70,a:4.50,r:0},{h:1.73,d:3.75,a:4.60,r:1},{h:1.60,d:3.90,a:4.70,r:0},{h:1.90,d:3.55,a:4.50,r:0},{h:1.88,d:3.80,a:4.20,r:0},{h:1.94,d:3.45,a:4.10,r:0},{h:1.81,d:3.25,a:4.10,r:2},{h:1.92,d:3.45,a:4.40,r:1},
+{h:4.50,d:3.05,a:1.82,r:2},{h:1.96,d:3.75,a:3.30,r:1},{h:2.25,d:3.30,a:3.20,r:0},{h:2.05,d:3.40,a:3.40,r:0},{h:2.30,d:3.40,a:3.10,r:0},{h:2.07,d:3.35,a:3.35,r:1},{h:2.15,d:3.35,a:3.40,r:1},{h:2.05,d:3.30,a:3.45,r:2},
+{h:2.08,d:3.25,a:3.45,r:1},{h:2.27,d:3.05,a:3.20,r:2},{h:2.11,d:3.40,a:3.25,r:0},{h:3.25,d:3.35,a:2.10,r:2},{h:2.15,d:3.10,a:3.45,r:2},{h:2.04,d:3.45,a:3.25,r:2},{h:3.45,d:3.25,a:2.13,r:2},{h:3.15,d:3.05,a:2.36,r:2},
+{h:3.20,d:3.30,a:2.06,r:2},{h:2.07,d:3.25,a:3.35,r:1},{h:3.10,d:3.10,a:2.44,r:2},{h:2.34,d:3.15,a:3.15,r:2},{h:2.22,d:3.05,a:3.45,r:2},{h:2.45,d:3.10,a:3.05,r:2},{h:3.05,d:3.20,a:2.40,r:0},{h:2.45,d:3.40,a:3.05,r:2},
+{h:3.05,d:3.35,a:2.41,r:0},{h:3.35,d:3.40,a:2.27,r:2},{h:3.35,d:3.30,a:2.08,r:2},{h:2.40,d:3.05,a:3.10,r:0},{h:2.07,d:3.25,a:3.35,r:0},{h:3.25,d:3.45,a:2.03,r:1},{h:2.42,d:3.10,a:3.00,r:2},{h:3.35,d:3.45,a:2.27,r:0},
+{h:2.40,d:3.40,a:3.10,r:1},{h:2.44,d:3.20,a:3.25,r:0},{h:3.20,d:3.35,a:2.32,r:2},{h:2.12,d:3.35,a:3.45,r:0},{h:2.28,d:3.20,a:3.25,r:1},{h:3.05,d:3.40,a:2.35,r:0},{h:2.55,d:3.05,a:2.65,r:2},{h:2.55,d:3.15,a:2.65,r:0},
+{h:2.55,d:3.05,a:2.65,r:0},{h:2.65,d:3.05,a:2.65,r:2},{h:2.65,d:3.05,a:2.70,r:1},{h:2.55,d:3.20,a:2.70,r:1},{h:2.90,d:3.15,a:2.55,r:0},{h:2.55,d:3.15,a:2.85,r:0},{h:2.55,d:3.40,a:2.70,r:2},{h:2.60,d:3.25,a:2.65,r:2},
+{h:2.65,d:3.35,a:2.75,r:1},{h:2.75,d:3.30,a:2.75,r:0},{h:2.60,d:3.35,a:2.85,r:2},{h:2.90,d:3.30,a:2.55,r:2},{h:2.55,d:3.45,a:2.85,r:1},{h:2.50,d:3.40,a:2.50,r:0},{h:2.90,d:3.20,a:2.60,r:0},{h:2.90,d:3.25,a:2.50,r:0},
+{h:2.50,d:3.10,a:2.95,r:2},{h:2.50,d:3.10,a:2.60,r:2},{h:2.50,d:3.20,a:2.65,r:1},{h:2.80,d:3.00,a:2.70,r:2},{h:2.75,d:3.35,a:2.70,r:1},{h:2.75,d:3.10,a:2.60,r:2},{h:2.75,d:3.30,a:2.50,r:2},{h:2.70,d:3.30,a:2.55,r:1},
+{h:2.70,d:3.05,a:2.50,r:2},{h:2.75,d:3.40,a:2.60,r:2},{h:2.75,d:3.30,a:2.55,r:1},{h:2.70,d:3.15,a:2.65,r:0},{h:2.60,d:3.25,a:2.55,r:1},{h:2.80,d:3.10,a:2.60,r:1},{h:2.65,d:3.10,a:2.80,r:0},{h:2.55,d:3.40,a:2.55,r:2},
+{h:2.75,d:3.10,a:2.60,r:1},{h:2.60,d:3.05,a:2.80,r:2},{h:2.70,d:3.05,a:2.50,r:1},{h:2.65,d:3.35,a:2.65,r:0},{h:2.60,d:3.30,a:2.80,r:1},{h:2.60,d:3.10,a:2.70,r:1},{h:2.75,d:3.35,a:2.70,r:1},{h:2.60,d:3.20,a:2.70,r:1},
+{h:2.60,d:3.25,a:2.55,r:1},{h:2.18,d:3.15,a:3.25,r:0},{h:3.10,d:3.30,a:2.23,r:2},{h:3.20,d:3.40,a:2.05,r:0},{h:2.12,d:3.40,a:3.40,r:2},{h:2.12,d:3.45,a:3.45,r:1},{h:2.09,d:3.40,a:3.25,r:2},{h:3.45,d:3.25,a:2.09,r:2},
+{h:2.10,d:3.35,a:3.05,r:1},{h:2.13,d:3.15,a:3.30,r:0},{h:3.15,d:3.25,a:2.21,r:0},{h:3.25,d:3.25,a:2.21,r:2},{h:3.30,d:3.40,a:2.26,r:2},{h:3.00,d:3.25,a:2.40,r:0},{h:2.45,d:3.25,a:3.10,r:0},{h:3.25,d:3.10,a:2.49,r:0},
+{h:3.05,d:3.20,a:2.39,r:0},{h:3.05,d:3.40,a:2.46,r:1},{h:2.35,d:3.30,a:3.10,r:0},{h:2.12,d:3.05,a:3.45,r:2},{h:2.16,d:3.05,a:3.45,r:0},{h:2.27,d:3.10,a:3.35,r:0},{h:2.15,d:3.10,a:3.30,r:0},{h:2.21,d:3.05,a:3.35,r:0},
+{h:2.19,d:3.10,a:3.25,r:0},{h:2.25,d:3.20,a:3.45,r:1},{h:2.27,d:3.10,a:3.05,r:2},{h:3.20,d:3.20,a:2.41,r:2},{h:3.10,d:3.10,a:2.30,r:1},{h:2.27,d:3.40,a:3.05,r:1},{h:2.35,d:3.45,a:3.05,r:2},{h:2.32,d:3.40,a:3.25,r:2},
+{h:3.20,d:3.40,a:2.36,r:2},{h:2.27,d:3.15,a:3.10,r:2},{h:2.31,d:3.30,a:3.20,r:2},{h:2.17,d:3.30,a:3.05,r:0},{h:2.26,d:3.45,a:3.15,r:0},{h:2.25,d:3.40,a:3.10,r:1},{h:2.15,d:3.15,a:3.35,r:0},{h:3.20,d:3.15,a:2.14,r:2},
+{h:2.13,d:3.15,a:3.30,r:0},{h:2.35,d:3.05,a:3.15,r:1},{h:2.50,d:3.20,a:2.65,r:1},{h:1.75,d:3.45,a:2.65,r:2},{h:2.70,d:3.30,a:2.80,r:2},{h:2.70,d:3.25,a:2.60,r:0},{h:2.60,d:3.15,a:2.65,r:2},{h:2.55,d:3.40,a:2.70,r:2},
+{h:2.60,d:3.15,a:2.70,r:0},{h:2.65,d:3.35,a:2.75,r:1},{h:2.85,d:3.30,a:2.60,r:2},{h:2.80,d:3.05,a:2.85,r:0},{h:2.60,d:3.05,a:2.70,r:2},{h:2.55,d:3.15,a:2.75,r:1},{h:2.55,d:3.15,a:2.85,r:0},{h:2.95,d:3.25,a:2.60,r:2},
+{h:2.90,d:3.10,a:2.55,r:2},{h:2.85,d:3.20,a:2.65,r:0},{h:2.65,d:3.15,a:2.80,r:1},{h:2.80,d:3.05,a:2.55,r:0},{h:2.85,d:3.30,a:2.60,r:2},{h:2.60,d:3.35,a:2.85,r:2},{h:2.90,d:3.25,a:2.50,r:0},{h:2.75,d:3.30,a:2.50,r:2},
+{h:2.90,d:3.40,a:2.50,r:1},{h:2.90,d:3.30,a:2.55,r:2},{h:2.65,d:3.45,a:2.60,r:2},{h:1.63,d:3.90,a:4.80,r:1},{h:1.42,d:5.00,a:6.00,r:0},{h:1.60,d:3.85,a:5.00,r:0},{h:1.47,d:4.60,a:5.40,r:0},{h:3.10,d:3.80,a:2.24,r:2},
+{h:4.00,d:3.90,a:1.92,r:2},{h:1.95,d:3.60,a:4.20,r:0},{h:5.20,d:4.10,a:1.70,r:0},{h:4.90,d:4.30,a:1.68,r:1},{h:3.30,d:3.75,a:2.17,r:2},{h:1.75,d:3.75,a:5.20,r:1},{h:3.55,d:3.70,a:2.05,r:2},{h:1.48,d:4.10,a:5.80,r:0},
+{h:2.55,d:3.70,a:2.60,r:0},{h:2.80,d:3.10,a:2.80,r:0},{h:1.56,d:4.80,a:4.90,r:1},{h:1.62,d:4.10,a:4.70,r:2},{h:2.20,d:3.50,a:3.35,r:1},{h:1.54,d:5.40,a:4.30,r:0},{h:1.67,d:4.40,a:4.10,r:0},{h:2.60,d:2.95,a:3.25,r:1},
+{h:3.45,d:3.90,a:1.94,r:0},{h:1.86,d:3.20,a:4.30,r:1},{h:2.75,d:3.05,a:2.55,r:2},{h:2.03,d:3.30,a:3.50,r:1},{h:1.88,d:3.95,a:3.75,r:0},{h:5.20,d:3.95,a:1.61,r:2},{h:2.50,d:3.75,a:2.50,r:0},{h:2.11,d:3.85,a:3.10,r:2},
+{h:2.19,d:3.55,a:3.10,r:0},{h:3.50,d:3.85,a:2.03,r:0},{h:2.50,d:3.80,a:2.65,r:0},{h:1.59,d:3.95,a:5.20,r:0},{h:1.73,d:3.90,a:5.20,r:2},{h:3.15,d:4.20,a:2.10,r:0},{h:3.15,d:3.55,a:2.32,r:1},{h:1.64,d:4.60,a:4.90,r:0},
+{h:1.76,d:4.10,a:4.60,r:0},{h:3.50,d:3.70,a:2.10,r:2},{h:2.15,d:3.50,a:3.55,r:1},{h:2.19,d:3.20,a:3.30,r:0},{h:3.20,d:3.55,a:2.30,r:2},{h:2.01,d:3.70,a:3.30,r:1},{h:1.66,d:3.95,a:4.70,r:2},{h:2.27,d:3.45,a:2.95,r:0},
+{h:2.08,d:3.55,a:3.60,r:2},{h:3.05,d:3.95,a:2.05,r:2},{h:1.60,d:3.85,a:4.80,r:0},{h:4.40,d:3.55,a:1.66,r:2},{h:1.56,d:3.70,a:5.20,r:0},{h:1.53,d:4.90,a:5.20,r:0},{h:5.20,d:4.60,a:1.59,r:2},{h:2.27,d:3.60,a:3.20,r:2},
+{h:2.15,d:3.55,a:3.55,r:0},{h:3.10,d:3.55,a:2.36,r:1},{h:2.48,d:4.60,a:2.45,r:0},{h:1.60,d:4.70,a:5.20,r:1},{h:1.74,d:3.75,a:5.20,r:2},{h:1.48,d:4.60,a:5.80,r:2},{h:2.37,d:3.80,a:2.80,r:0},{h:4.70,d:4.40,a:1.63,r:2},
+{h:2.37,d:3.50,a:3.10,r:2},{h:5.40,d:4.00,a:1.58,r:2},{h:1.48,d:4.60,a:5.60,r:0},{h:1.64,d:4.10,a:4.60,r:0},{h:1.89,d:3.95,a:4.10,r:0},{h:5.60,d:4.20,a:1.63,r:2},{h:3.10,d:3.80,a:2.06,r:0},{h:1.60,d:4.30,a:5.20,r:1},
+{h:1.81,d:3.80,a:3.95,r:0},{h:3.65,d:4.10,a:1.88,r:2},{h:2.18,d:3.70,a:3.35,r:0},{h:3.10,d:4.10,a:2.15,r:2},{h:3.15,d:3.70,a:2.27,r:2},{h:4.50,d:3.95,a:1.63,r:1},{h:4.60,d:3.70,a:1.63,r:0},{h:1.57,d:3.95,a:5.60,r:0},
+{h:5.20,d:4.10,a:1.58,r:0},{h:1.57,d:4.70,a:5.20,r:0},{h:2.19,d:3.70,a:3.20,r:0},{h:2.33,d:3.20,a:3.50,r:0},{h:2.01,d:3.80,a:3.70,r:0},{h:1.86,d:3.60,a:4.60,r:2},{h:2.55,d:3.55,a:2.80,r:1},{h:2.15,d:3.50,a:3.55,r:0},
+{h:1.57,d:4.30,a:4.30,r:2},{h:1.55,d:4.20,a:5.40,r:1},{h:1.54,d:4.00,a:5.20,r:0},{h:2.39,d:4.00,a:2.75,r:0},{h:2.04,d:3.40,a:3.50,r:0},{h:2.38,d:3.55,a:2.70,r:0},{h:1.45,d:5.20,a:5.80,r:1},{h:1.56,d:4.50,a:5.20,r:0},
+{h:2.22,d:3.40,a:3.35,r:1},{h:3.50,d:3.65,a:2.08,r:0},{h:3.30,d:3.70,a:2.14,r:2},{h:2.95,d:3.45,a:2.43,r:2},{h:2.60,d:3.40,a:2.75,r:0},{h:1.58,d:3.95,a:5.40,r:0},{h:3.35,d:3.45,a:2.21,r:1},{h:2.02,d:3.75,a:3.70,r:1},
+{h:3.85,d:4.10,a:1.91,r:2},{h:3.00,d:3.65,a:2.36,r:2},{h:4.00,d:4.30,a:1.82,r:0},{h:1.80,d:4.20,a:4.20,r:1},{h:3.25,d:3.30,a:2.37,r:1},{h:5.60,d:3.75,a:1.53,r:2},{h:1.57,d:3.80,a:4.90,r:0},{h:1.76,d:3.40,a:4.10,r:2},
+{h:1.81,d:3.95,a:4.10,r:1},{h:5.80,d:3.70,a:1.55,r:2},{h:1.79,d:3.70,a:4.70,r:1},{h:5.60,d:4.60,a:1.58,r:1},{h:4.70,d:4.00,a:1.75,r:0},{h:5.60,d:5.60,a:1.48,r:2},{h:5.00,d:4.20,a:1.69,r:2},{h:2.31,d:3.90,a:2.95,r:2},
+{h:1.65,d:4.20,a:5.40,r:0},{h:3.05,d:3.85,a:2.26,r:2}
+];
+
+const $ = id => document.getElementById(id);
+const dist = (h,d,a,m) => Math.sqrt((h-m.h)**2 + (d-m.d)**2 + (a-m.a)**2);
+const NAMES = ['HOME','DRAW','AWAY'];
+let sample = null, db = null, rows = [];
+
+// Difference sheet: [home diff, draw diff, away diff, result 0=H 1=D 2=A]. Each row's diffs sum to ~0.
+const DIFF_HIST = [
+[-1.3,0.5,0.8,2],
+[-2.0,1.1,0.9,0],
+[-0.3,0.3,-0.0,0],
+[-0.2,-0.4,0.6,1],
+[0.8,-0.3,-0.4,0],
+[0.0,1.0,-1.1,0],
+[0.4,-0.2,-0.2,0],
+[1.3,-0.3,-0.9,2],
+[-0.1,-0.2,0.3,0],
+[-0.7,-0.1,0.8,2],
+[0.3,0.2,-0.4,1],
+[-0.5,0.7,-0.2,2],
+[-1.0,1.6,-0.6,0],
+[-0.3,1.7,-1.4,2],
+[0.8,-0.5,-0.3,1],
+[-0.4,0.4,-0.0,2],
+[-0.9,-1.0,1.9,0],
+[-0.7,0.1,0.6,0],
+[-1.3,0.2,1.1,1],
+[-0.7,-0.3,1.0,2],
+[-0.7,-0.8,1.5,0],
+[-1.3,3.01,-1.9,0],
+[1.2,0.4,-1.5,0],
+[0.1,0.7,-0.8,1],
+[-1.2,0.6,0.6,2],
+[0.8,-0.3,-0.4,0],
+[0.8,0.4,-1.2,0],
+[-0.4,0.2,0.2,1],
+[1.8,-1.5,-0.4,2],
+[-1.6,+0.4,+1.2,0],
+[-0.9,+1.0,-0.1,2],
+[+0.4,-0.3,-0.1,2],
+[-0.9,-0.1,+1.0,1],
+[+1.2,-1.6,+0.5,2],
+[-2.4,+1.6,+0.9,0],
+[-0.2,+0.3,-0.2,0],
+[-0.8,+0.6,+0.2,0],
+[+1.2,-0.2,-1.0,2],
+[+0.6,-0.4,-0.1,0],
+[+0.2,+0.7,-0.9,2],
+[-0.2,-0.6,+0.8,1],
+[-0.8,-0.1,+0.9,2],
+[-1.1,-0.1,+1.2,0],
+[+0.7,+0.3,-0.9,1],
+[-1.7,+0.8,+0.9,0],
+[-0.5,+1.3,-0.8,1],
+[+1.9,+0.1,-1.9,1],
+[+0.4,-1.0,+0.6,1],
+[-0.8,-0.8,+1.6,2],
+[-0.1,+0.4,-0.4,0]
+];
+
+function diffMatch(dv, k=5){
+  const pool = DIFF_HIST.map(x => ({v:[x[0],x[1],x[2]], r:x[3], src:'sheet'}));
+  rows.filter(r => r.result && r.ai && r.market).forEach(r => {
+    pool.push({v:[r.ai[0]-r.market[0], r.ai[1]-r.market[1], r.ai[2]-r.market[2]], r:NAMES.indexOf(r.result), src:'log'});
+  });
+  const near = pool.map(p => ({...p, d: Math.hypot(dv[0]-p.v[0], dv[1]-p.v[1], dv[2]-p.v[2])}))
+                   .sort((x,y) => x.d - y.d).slice(0,k);
+  const c=[0,0,0]; near.forEach(x => c[x.r]++);
+  return {split: c.map(x => x/k*100), near, k};
+}
+function renderDiff(dv, dm, fin){
+  $('dmBox').style.display = 'block';
+  $('dmSplit').textContent = `Nearest ${dm.k} difference patterns: H ${dm.split[0].toFixed(0)}%  D ${dm.split[1].toFixed(0)}%  A ${dm.split[2].toFixed(0)}%`;
+  const logged = dm.near.filter(x => x.src === 'log').length;
+  $('dmSrc').textContent = `This match's AI-vs-market difference: H ${sgn(dv[0])} · D ${sgn(dv[1])} · A ${sgn(dv[2])}. Matched against ${logged} logged and ${dm.near.length - logged} sheet patterns. Sheet units are not confirmed, so treat this as a rough check.`;
+  $('dmFinal').textContent = `FINAL PREDICTION: ${fin}`;
+}
+
+function market(h,d,a){
+  const iH=1/h, iD=1/d, iA=1/a, s=iH+iD+iA;
+  return {home:iH/s*100, draw:iD/s*100, away:iA/s*100, margin:(s-1)*100};
+}
+function histSplit(h,d,a,k=7){
+  const near = DB.map(m=>({m,d:dist(h,d,a,m)})).sort((x,y)=>x.d-y.d).slice(0,k);
+  const c=[0,0,0]; near.forEach(x=>c[x.m.r]++);
+  return {home:c[0]/k*100, draw:c[1]/k*100, away:c[2]/k*100, k};
+}
+function oddsEvidence(h,d,a,k=10){
+  return DB.map(m => ({m, d: dist(h,d,a,m)})).sort((x,y) => x.d - y.d).slice(0,k)
+    .map(x => `${x.m.h}/${x.m.d}/${x.m.a} -> ${NAMES[x.m.r]}`).join('\n');
+}
+function sheetEvidence(){
+  return DIFF_HIST.map(x => `${sgn(x[0])}/${sgn(x[1])}/${sgn(x[2])} -> ${NAMES[x[3]]}`).join('\n');
+}
+function loggedEvidence(){
+  const done = rows.filter(r => r.result && r.ai && r.market).slice(0,20);
+  return done.length ? done.map(r => `AI-market diff ${sgn(r.ai[0]-r.market[0])}/${sgn(r.ai[1]-r.market[1])}/${sgn(r.ai[2]-r.market[2])} -> ${r.result}`).join('\n') : 'none yet';
+}
+function buildPrompt(h,d,a,ctx,mk,hs){
+  const safeCtx = (ctx || 'none').replace(/"""/g,"'''");
+  return `You are the decision engine for one football match. Use your own judgement, and use the reference data below as evidence.
+You have NO live data. Do not claim knowledge of form, injuries, lineups or news unless the user context states them.
+
+THIS MATCH
+Decimal odds (home/draw/away): ${h} / ${d} / ${a}
+Bookmaker implied probabilities (margin removed): Home ${mk.home.toFixed(1)}%, Draw ${mk.draw.toFixed(1)}%, Away ${mk.away.toFixed(1)}%
+Nearest historical odds, outcome split (${hs.k} matches): Home ${hs.home.toFixed(0)}%, Draw ${hs.draw.toFixed(0)}%, Away ${hs.away.toFixed(0)}%
+User context: """${safeCtx}"""
+
+REFERENCE 1: 10 most similar historical matches by odds (odds -> result), from a 554-match record
+${oddsEvidence(h,d,a)}
+
+REFERENCE 2: difference sheet (AI-minus-market difference pattern -> result). Units are not confirmed, and the sheet has not shown a reliable pattern on its own.
+${sheetEvidence()}
+
+REFERENCE 3: logged predictions (AI-minus-market difference -> result)
+${loggedEvidence()}
+
+TASK
+First estimate this match's probabilities. Then compare your estimated difference (your home/draw/away minus the market's) with the references. Use the references only where they genuinely resemble this match, and say so. If they do not, rely on your own judgement and say that instead. Make a final call.
+
+Reply with ONLY a JSON object, no prose and no code fences:
+{"home": number, "draw": number, "away": number, "final": "HOME" | "DRAW" | "AWAY" | "NO CALL", "pick": "HOME" | "DRAW" | "AWAY" | "NONE", "confidence": "low" | "medium" | "high", "reasoning": "under 80 words", "used_references": "one line per reference, labelled Reference 1, Reference 2 and Reference 3: say useful, mildly useful or not used, and why, naming the size of this match's difference where it matters", "unknowns": "what information you lacked that would change this"}
+The three probabilities must sum to 100.`;
+}
+function parseAI(text){
+  const i=text.indexOf('{'), j=text.lastIndexOf('}');
+  if (i<0 || j<0) throw new Error('no JSON in answer');
+  const o = JSON.parse(text.slice(i,j+1));
+  const p=[+o.home, +o.draw, +o.away];
+  if (p.some(x => !isFinite(x) || x<0)) throw new Error('bad probabilities');
+  const s=p[0]+p[1]+p[2];
+  if (!s) throw new Error('zero probabilities');
+  return {...o, home:p[0]/s*100, draw:p[1]/s*100, away:p[2]/s*100};
+}
+function setStatus(t){ $('status').textContent = t; }
+const pct = x => x.toFixed(1)+'%';
+const sgn = x => (x>=0?'+':'')+x.toFixed(1);
+
+function renderMarket(h,d,a,mk,hs){
+  $('out').classList.add('active');
+  $('mH').textContent=pct(mk.home); $('mD').textContent=pct(mk.draw); $('mA').textContent=pct(mk.away);
+  $('vHist').textContent = `History (${hs.k} nearest matches): H ${hs.home.toFixed(0)}% · D ${hs.draw.toFixed(0)}% · A ${hs.away.toFixed(0)}%. Small sample.`;
+}
+function renderAI(mk,hs,ai){
+  renderMarket(0,0,0,mk,hs);
+  $('vPick').textContent = ai.pick==='NONE' ? 'NO CHANGE' : `AI: ${ai.pick}`;
+  $('vConf').textContent = `Confidence: ${ai.confidence || 'n/a'}`;
+  $('aH').textContent=pct(ai.home); $('aD').textContent=pct(ai.draw); $('aA').textContent=pct(ai.away);
+  $('dH').textContent=sgn(ai.home-mk.home); $('dD').textContent=sgn(ai.draw-mk.draw); $('dA').textContent=sgn(ai.away-mk.away);
+  $('vReason').textContent = (ai.reasoning || '—') + (ai.used_references ? '\n\nReferences: ' + ai.used_references : '');
+  $('vUnknown').textContent = ai.unknowns || '—';
+}
+
+async function runOracle(){
+  const h=parseFloat($('inH').value), d=parseFloat($('inD').value), a=parseFloat($('inA').value);
+  if (!(h>1 && d>1 && a>1)) { setStatus('Enter odds above 1.00 for all three outcomes.'); return; }
+  const mk=market(h,d,a), hs=histSplit(h,d,a);
+  if (!sample) {
+    setStatus('AI is not available in this view. Showing market numbers only.');
+    renderMarket(h,d,a,mk,hs);
+    $('vPick').textContent='AI OFF';
+    $('vConf').textContent = `Analysts agreeing: ${ai.consensus}/${ai.lensPicks.length} · ${ai.runs.join(' · ')}`;
+    return;
+  }
+  $('runBtn').disabled = true;
+  setStatus('Asking the AI with all references. This can take a few seconds...');
+  try {
+    const prompt = buildPrompt(h,d,a,$('ctx').value.trim(),mk,hs);
+    const LENSES = [
+      ["Historian", "Weigh REFERENCE 1 (similar odds history) most heavily. Say what the history says and how closely it matches."],
+      ["Market skeptic", "Start from the bookmaker numbers. Only move away from them if the user context or the references give a concrete reason, and name that reason."],
+      ["Pattern hunter", "Weigh REFERENCE 2 and REFERENCE 3 (difference patterns). Be honest about how weak these patterns have been."],
+      ["Devil's advocate", "Argue for the outcome the market is most likely underpricing, then decide whether that argument survives scrutiny."]
+    ];
+    const settled = await Promise.allSettled(LENSES.map((L,i) =>
+      sample(prompt + `\n\nYOUR LENS: ${L[0]}. ${L[1]}\n(Analyst ${i+1} of ${LENSES.length})`, {modelTier:'default'})));
+    const good = [];
+    settled.forEach((s,i) => {
+      if (s.status === 'fulfilled') {
+        try { good.push({name: LENSES[i][0], p: parseAI(s.value.text)}); } catch (e) { /* skip unreadable answer */ }
+      }
+    });
+    if (good.length < 2) throw new Error(`only ${good.length} of ${LENSES.length} analysts gave a usable answer`);
+    const avg = k => good.reduce((t,g) => t + g.p[k], 0) / good.length;
+    const topOf = x => NAMES[[x.home,x.draw,x.away].indexOf(Math.max(x.home,x.draw,x.away))];
+    const ai = {...good[0].p,
+      home: avg('home'), draw: avg('draw'), away: avg('away'),
+      reasoning: good.map(g => `${g.name}: ${g.p.reasoning || '—'}`).join('\n'),
+      used_references: good.map(g => `${g.name}: ${g.p.used_references || '—'}`).join('\n'),
+      lensPicks: good.map(g => topOf(g.p)),
+      runs: good.map(g => `${g.name}: ${topOf(g.p)}`)
+    };
+    setStatus('');
+    renderAI(mk,hs,ai);
+    const dv = [ai.home-mk.home, ai.draw-mk.draw, ai.away-mk.away];
+    const dm = diffMatch(dv);
+    const top = dm.split.indexOf(Math.max(...dm.split));
+    const tied = dm.split.filter(x => x === dm.split[top]).length > 1;
+    // No close difference pattern: fall back to the AI's own judgement (its pick), else the market favourite.
+    const closest = dm.near.length ? dm.near[0].d : Infinity;
+    const noMatch = closest > 1.0;
+    const mkFav = NAMES[[mk.home, mk.draw, mk.away].indexOf(Math.max(mk.home, mk.draw, mk.away))];
+    const probs = [ai.home, ai.draw, ai.away];
+    const fin = NAMES[probs.indexOf(Math.max(...probs))];
+    const sortedP = [...probs].sort((x,y) => y - x);
+    const gap = sortedP[0] - sortedP[1];
+    ai.consensus = ai.lensPicks.filter(x => x === fin).length;
+    const close = gap < 3 || ai.consensus < 3;
+    const label = close ? `${fin} (close call, gap ${gap.toFixed(1)} pts)` : `${fin} (gap ${gap.toFixed(1)} pts)`;
+    window.lastFinal = fin;
+
+    // Strict bet rule: default is NO BET; a bet needs every check to pass
+    const bank = parseFloat($('bank').value) || 0;
+    const stake = Math.round(bank * 0.01);
+    const idxAI = probs.indexOf(Math.max(...probs));
+    const mkP = [mk.home, mk.draw, mk.away][idxAI];
+    const pOdds = [h,d,a][idxAI];
+    const edgePts = probs[idxAI] - mkP;
+    const ev = probs[idxAI]/100 * pOdds - 1;
+    const weekAgo = Date.now() - 7*86400000;
+    const lost = rows.filter(r => r.betPick && r.result && r.created >= weekAgo && r.result !== r.betPick)
+                     .reduce((t,r) => t + (r.stake || 0), 0);
+    const limit = parseFloat($('lossLim').value) || 0;
+    const reasons = [];
+    if (stake < 1) reasons.push('set a bankroll');
+    if (close) reasons.push('close call');
+    if (edgePts < 3) reasons.push(`edge only ${edgePts.toFixed(1)} pts (need 3)`);
+    if (ai.consensus < 3) reasons.push(`only ${ai.consensus} of 4 analysts agree (need 3)`);
+    if (ev <= 0) reasons.push(`no positive value at ${pOdds} (EV ${(ev*100).toFixed(1)}%)`);
+    if (limit > 0 && lost >= limit) reasons.push(`weekly loss limit reached (${lost} of ${limit} KES lost)`);
+    const bet = reasons.length === 0;
+    window.lastBet = bet ? {stake, pick: NAMES[idxAI], odds: pOdds} : null;
+    $('bet').textContent = bet
+      ? `BET ${stake} KES on ${NAMES[idxAI]} at ${pOdds} (edge +${edgePts.toFixed(1)} pts, EV +${(ev*100).toFixed(1)}%)`
+      : `NO BET. ${reasons.join('; ')}.`;
+    $('bet').style.color = bet ? 'var(--green)' : 'var(--amber)';
+    const dmClose = dm.near.filter(x => x.d <= 1.0).length;
+    $('concl').textContent =
+      `This match's difference (AI minus bookmaker): H ${sgn(dv[0])} · D ${sgn(dv[1])} · A ${sgn(dv[2])}\n\n` +
+      `${ai.used_references}\n\n` +
+      `Difference check: nearest ${dm.k} patterns split H ${dm.split[0].toFixed(0)}% · D ${dm.split[1].toFixed(0)}% · A ${dm.split[2].toFixed(0)}%, ${dmClose} of ${dm.k} within 1.0 of this match.`;
+    renderDiff(dv, dm, label);
+    $('vPick').textContent = close ? `LEAN ${fin} (close call)` : `FINAL: ${fin}`;
+    $('vConf').textContent = `Confidence: ${ai.confidence || 'n/a'} · Runs: ${ai.runs.join(' / ')}${ai.runs[0] === ai.runs[1] ? ' (agree)' : ' (disagree)'}`;
+
+    // Reference strength: how close this match is to history and to the difference sheet
+    const near = DB.map(m => ({m, d: dist(h,d,a,m)})).sort((x,y) => x.d - y.d);
+    const closeOdds = near.filter(x => x.d < 0.5).length;
+    const closeDiff = dm.near.filter(x => x.d <= 1.0).length;
+    $('dmRefs').textContent = `Odds references: closest history match is ${near[0].m.h}/${near[0].m.d}/${near[0].m.a} (distance ${near[0].d.toFixed(2)}), ${closeOdds} of ${DB.length} within 0.5. Difference references: ${closeDiff} of ${dm.near.length} within 1.0 of this match.`;
+    await logPrediction(h,d,a,mk,ai);
+  } catch (e) {
+    setStatus('No usable answer: ' + (e.message || e.code || 'error') + '. Try again.');
+  } finally {
+    $('runBtn').disabled = false;
+  }
+}
+
+async function logPrediction(h,d,a,mk,ai){
+  if (!db) return;
+  const dup = rows.find(r => !r.result && r.odds && r.odds.join('/') === [h,d,a].join('/'));
+  const id = dup ? dup.id : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  try {
+    await db.doc('predictions/' + id).set({
+      created: Date.now(), odds:[h,d,a],
+      market:[mk.home,mk.draw,mk.away],
+      ai:[ai.home,ai.draw,ai.away],
+      pick: ai.pick, final: window.lastFinal || null, confidence: ai.confidence || 'n/a', result: null,
+      stake: (window.lastBet||{}).stake || 0, betPick: (window.lastBet||{}).pick || null,
+      betOdds: (window.lastBet||{}).odds || null, closing: null
+    });
+  } catch (e) {
+    setStatus('Shown but not saved to the log: ' + (e.code || 'error'));
+  }
+}
+
+function setResult(id, value){
+  if (!db) return;
+  db.doc('predictions/' + id).update({result: value || null}).catch(e => setStatus('Could not record result: ' + (e.code||'error')));
+}
+
+function renderLog(){
+  const box = $('logBox'); box.textContent = '';
+  rows.slice(0,30).forEach(r => {
+    const div = document.createElement('div'); div.className = 'row';
+    const left = document.createElement('span');
+    const t = new Date(r.created);
+    left.textContent = `${t.toLocaleDateString()} ${r.odds.join('/')} · AI ${r.pick}`;
+    const sel = document.createElement('select');
+    ['', 'HOME', 'DRAW', 'AWAY'].forEach(v => {
+      const o = document.createElement('option'); o.value = v; o.textContent = v || 'result?';
+      if ((r.result || '') === v) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', () => setResult(r.id, sel.value));
+    const cl = document.createElement('input');
+    cl.type = 'number'; cl.step = '0.01'; cl.placeholder = 'closing';
+    cl.value = r.closing || ''; cl.style.width = '70px';
+    cl.addEventListener('change', () => {
+      db.doc('predictions/' + r.id).update({closing: parseFloat(cl.value) || null}).catch(() => {});
+    });
+    div.appendChild(left); div.appendChild(sel); div.appendChild(cl);
+    box.appendChild(div);
+  });
+  renderScore();
+}
+
+function renderScore(){
+  const done = rows.filter(r => r.result && r.ai && r.market);
+  if (!done.length) { $('score').textContent = 'No results logged yet. Enter a result for each match to build the scoreboard.'; return; }
+  let aiLL=0, mkLL=0, aiHit=0, mkHit=0, finalHit=0;
+  done.forEach(r => {
+    const i = NAMES.indexOf(r.result);
+    aiLL += -Math.log(Math.max(r.ai[i],0.01)/100);
+    mkLL += -Math.log(Math.max(r.market[i],0.01)/100);
+    const mkPick = NAMES[r.market.indexOf(Math.max(...r.market))];
+    if (r.pick === r.result) aiHit++;
+    if (mkPick === r.result) mkHit++;
+    if (r.final === r.result) finalHit++;
+  });
+  const n = done.length;
+  const verdict = n < 50 ? `${n}/50 results logged. ${Math.max(0, 50-n)} more needed before this means much.`
+    : (aiLL/n < mkLL/n ? 'AI is ahead of the market on log loss so far.' : 'Market is ahead of the AI on log loss so far.');
+  $('score').innerHTML = `<b>${n} results</b><br>Log loss (lower is better): AI ${(aiLL/n).toFixed(3)} · Market ${(mkLL/n).toFixed(3)}<br>Pick hit rate: AI ${(aiHit/n*100).toFixed(0)}% · Market favourite ${(mkHit/n*100).toFixed(0)}% · Final (second reading) ${(finalHit/n*100).toFixed(0)}%<br>${verdict}`;
+  const bets = rows.filter(r => r.betPick && r.result);
+  let staked = 0, profit = 0;
+  bets.forEach(r => {
+    staked += r.stake || 0;
+    profit += r.result === r.betPick ? (r.stake || 0) * (r.betOdds - 1) : -(r.stake || 0);
+  });
+  const clvRows = rows.filter(r => r.betOdds && r.closing);
+  const clv = clvRows.length ? clvRows.reduce((t,r) => t + (r.betOdds / r.closing - 1), 0) / clvRows.length * 100 : null;
+  $('score').innerHTML += `<br><b>Bets:</b> ${bets.length} settled · staked KES ${staked} · profit KES ${profit.toFixed(0)} · ROI ${staked ? (profit/staked*100).toFixed(1) : '0.0'}%` +
+    (clv === null ? '' : `<br><b>Closing line value:</b> ${clv >= 0 ? '+' : ''}${clv.toFixed(1)}% over ${clvRows.length} bets (positive means you beat the closing price)`);
+}
+
+function subscribeLog(){
+  if (!db) { $('logBox').textContent = 'Log is not available in this view.'; $('score').textContent = 'Scoreboard needs saved predictions.'; return; }
+  db.collection('predictions').onSnapshot(snap => {
+    rows = snap.docs.map(s => ({id: s.id, ...(s.data() || {})})).filter(r => r.created);
+    rows.sort((x,y) => y.created - x.created);
+    renderLog();
+  }, e => { $('logBox').textContent = 'Log error: ' + (e.code || 'unknown'); });
+}
+
+$('runBtn').addEventListener('click', runOracle);
+
+sample = async prompt => {
+  const response = await fetch('/api/sample',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'OpenAI request failed');
+  return {text:data.text};
+};
+const logKey = 'match-oracle-live-predictions-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(logKey) || '{}'); } catch {}
+const listeners = [];
+function notifyLog() {
+  try { localStorage.setItem(logKey,JSON.stringify(saved)); } catch { setStatus('Browser storage is unavailable.'); }
+  const snap = {docs:Object.entries(saved).map(([id,value])=>({id,data:()=>value}))};
+  listeners.forEach(fn=>fn(snap));
+}
+db = {
+  doc(path) { const id = path.split('/').pop(); return {
+    async set(value) { saved[id] = value; notifyLog(); },
+    async update(value) { if (!saved[id]) throw new Error('Prediction missing'); saved[id] = {...saved[id],...value}; notifyLog(); }
+  }; },
+  collection() { return {onSnapshot(fn) { listeners.push(fn); notifyLog(); return ()=>{}; }}; }
+};
+subscribeLog();
+$('runBtn').disabled = true;
+fetch('/api/status').then(r=>r.json()).then(s=>{
+  $('runBtn').disabled = !s.configured;
+  if(!s.configured) setStatus('Set OPENAI_API_KEY on the server to enable AI.');
+}).catch(()=>setStatus('Live AI requires the Node server. GitHub Pages cannot run it.'));
+</script>
+</body>
+</html>

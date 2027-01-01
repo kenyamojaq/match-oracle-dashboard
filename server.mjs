@@ -45,4 +45,4 @@ const server = http.createServer(async (req,res)=>{
     return json(res,404,{error:'Not found.'});
   } catch { if (!res.headersSent) json(res,502,{error:'Request failed. Check server connectivity and API configuration.'}); else res.end(); }
 });
-server.listen(port,process.env.HOST || '127.0.0.1',()=>console.log('Match Oracle listening on port '+port));
+server.listen(port,process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1'),()=>console.log('Match Oracle listening on port '+port));

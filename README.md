@@ -1,19 +1,17 @@
-# Match Oracle
+# Match Oracle OpenAI edition
 
-A static football odds comparison dashboard. Enter decimal home, draw and away odds to compare margin-adjusted market probabilities with a historical-neighbor estimate.
+The original dashboard design, historical data, four analyst prompts and result scoreboard are retained. OpenAI Responses replaces the Claude runtime. Results are saved in the current browser's local storage.
 
-## Run locally
+## Run
 
-Open `index.html` in a browser, or serve this folder with any static web server.
+Install Node.js 20 or later. Set OPENAI_API_KEY in the server environment and optionally OPENAI_MODEL to a model available to your API account. Run npm start and open http://127.0.0.1:3000.
 
-## Publish on GitHub Pages
+On PowerShell, set the key for the current terminal with $env:OPENAI_API_KEY = 'your-key' before npm start. Keep keys out of source files and GitHub. The default model is gpt-5.4-mini.
 
-1. Create a repository and upload `index.html`, `app.js` and `history.js` to its root.
-2. In repository Settings → Pages, choose Deploy from a branch, then select the default branch and root folder.
-3. Open the published URL shown by GitHub after deployment.
+Each analysis makes four API requests and may incur charges. An OpenAI API account with billing and model access is required. ChatGPT and Codex subscriptions do not supply an API key.
 
-## Data and limitations
+## Hosting
 
-The historical records come from the supplied HTML. Their provenance and predictive performance have not been independently verified. The estimator blends normalized implied probabilities with weighted outcomes from 25 nearby odds records. It uses a 5% or 20% historical weight based on nearest distance in log-odds space. This is a heuristic, without a live AI model or current team data.
+GitHub Pages serves static files only. Run server.mjs on a Node-capable host for live AI. The server defaults to loopback for local use. Public deployment needs a separately managed access-controlled hosting setup and persistent browser storage remains per device. Configure PORT and HOST as required by your host, and supply OPENAI_API_KEY through its environment settings.
 
-Saved predictions and results remain in browser local storage on that device and origin. CSV export is available. Clearing browser data can remove the log. No server or shared database is required.
+Historical data was supplied in the original HTML. Its provenance and predictive accuracy have not been independently verified. No live team news is included.
